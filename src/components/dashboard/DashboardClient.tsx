@@ -162,16 +162,17 @@ export function DashboardClient({
     <div className="min-h-screen bg-obsidian">
       {/* Top Bar */}
       <header className="no-print sticky top-0 z-40 border-b border-white/[0.08] bg-[#070709]/90 backdrop-blur-xl">
-        <div className="container-iron flex items-center justify-between py-4">
-          <BrandLogo />
-          <div className="flex items-center gap-3">
+        <div className="container-iron flex items-center justify-between gap-2 py-3.5 sm:py-4">
+          <BrandLogo className="shrink-0" />
+          <div className="flex items-center gap-2 sm:gap-3">
             {profile.role === "admin" && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full border border-lime-iron/40 bg-lime-iron/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-lime-iron hover:bg-lime-iron hover:text-obsidian"
+                className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-lime-iron/40 bg-lime-iron/10 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-lime-iron hover:bg-lime-iron hover:text-obsidian sm:px-4 sm:text-xs"
               >
                 <Shield className="h-3.5 w-3.5" />
-                Admin Panel
+                <span className="hidden sm:inline">Admin Panel</span>
+                <span className="sm:hidden">Admin</span>
               </Link>
             )}
             <Link href="/#schedule" className="btn-ghost hidden sm:inline-flex">
@@ -180,7 +181,8 @@ export function DashboardClient({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 transition-colors hover:border-red-500/40 hover:text-red-300"
+              aria-label="Logout"
+              className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 transition-colors hover:border-red-500/40 hover:text-red-300 sm:px-4"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
@@ -216,7 +218,7 @@ export function DashboardClient({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="no-print mt-8 flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
+        <div className="no-print -mx-4 mt-8 flex gap-2 overflow-x-auto border-b border-white/[0.08] px-4 pb-4 sm:mx-0 sm:flex-wrap sm:px-0">
           {tabs.map((item) => {
             const Icon = item.icon;
             return (
@@ -225,7 +227,7 @@ export function DashboardClient({
                 type="button"
                 onClick={() => setTab(item.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all",
+                  "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all sm:px-5",
                   tab === item.key
                     ? "bg-lime-iron text-obsidian"
                     : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:text-white"

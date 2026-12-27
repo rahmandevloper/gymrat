@@ -13,11 +13,11 @@ export function AboutSection({ about }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="relative border-t border-white/[0.06] bg-[#08090C] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#08090C] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         {/* Top Split */}
-        <div className="grid items-center gap-14 lg:grid-cols-12">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Photography */}
           <Reveal className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D0E12]">
@@ -31,12 +31,12 @@ export function AboutSection({ about }: AboutSectionProps) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
               </div>
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#090A0E]/85 px-5 py-4 backdrop-blur-xl">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-lime-iron">
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#090A0E]/90 px-4 py-3.5 backdrop-blur-xl sm:absolute sm:bottom-5 sm:left-5 sm:right-5 sm:rounded-2xl sm:border sm:px-5 sm:py-4">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lime-iron sm:tracking-[0.24em]">
                     Flagship Standard
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-white">
+                  <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">
                     Calibrated Racks · Turf Arena · Recovery Deck
                   </p>
                 </div>
@@ -80,17 +80,17 @@ export function AboutSection({ about }: AboutSectionProps) {
         </div>
 
         {/* Animated Statistics */}
-        <Reveal delay={0.1} className="mt-20">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+        <Reveal delay={0.1} className="mt-14 sm:mt-20">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {about.stats.map((stat) => (
               <div
                 key={stat.label}
-                className="glass-card rounded-2xl p-6 text-center transition-colors hover:border-lime-iron/35 sm:p-8"
+                className="glass-card rounded-2xl p-4 text-center transition-colors hover:border-lime-iron/35 sm:p-8"
               >
-                <div className="font-display text-4xl font-extrabold text-white sm:text-5xl lg:text-6xl">
+                <div className="font-display text-3xl font-extrabold text-white min-[390px]:text-4xl sm:text-5xl lg:text-6xl">
                   <AnimatedCounter value={stat.value} suffix={stat.suffix} />
                 </div>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400 sm:mt-2 sm:text-xs sm:tracking-[0.2em]">
                   {stat.label}
                 </p>
               </div>

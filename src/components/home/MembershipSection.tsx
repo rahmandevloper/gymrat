@@ -12,7 +12,7 @@ export function MembershipSection({ plans }: MembershipSectionProps) {
   return (
     <section
       id="membership"
-      className="relative overflow-hidden border-t border-white/[0.06] bg-[#070709] py-24 lg:py-32"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-[#070709] py-16 sm:py-24 lg:py-32"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-radial-lime opacity-80" />
 
@@ -33,20 +33,20 @@ export function MembershipSection({ plans }: MembershipSectionProps) {
           </p>
         </Reveal>
 
-        <div className="mt-16 grid items-stretch gap-7 lg:grid-cols-3">
+        <div className="mt-12 grid items-stretch gap-7 sm:mt-16 lg:grid-cols-3">
           {plans.map((plan, idx) => (
             <Reveal key={plan.id} delay={idx * 0.08} className="flex">
               <div
                 className={cn(
-                  "relative flex w-full flex-col rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5",
+                  "relative flex w-full flex-col rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-1.5 sm:p-8",
                   plan.is_popular
-                    ? "border-lime-iron/60 bg-gradient-to-b from-[#141A0C]/90 via-[#0E1015]/95 to-[#0C0D12] shadow-[0_0_60px_-20px_rgba(198,255,0,0.3)]"
+                    ? "border-lime-iron/60 bg-gradient-to-b from-[#141A0C]/90 via-[#0E1015]/95 to-[#0C0D12] pt-9 shadow-[0_0_60px_-20px_rgba(198,255,0,0.3)] sm:pt-8"
                     : "border-white/[0.09] bg-[#0E1015]/85 backdrop-blur-xl hover:border-white/25"
                 )}
               >
                 {plan.is_popular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-iron px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-obsidian shadow-lg">
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lime-iron px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-obsidian shadow-lg">
                       <Crown className="h-3 w-3" />
                       Most Popular
                     </span>

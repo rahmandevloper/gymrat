@@ -17,7 +17,7 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="grid min-h-screen bg-obsidian lg:grid-cols-12">
+    <div className="grid min-h-[100svh] bg-obsidian lg:grid-cols-12">
       {/* Editorial Visual Side */}
       <div className="relative hidden overflow-hidden border-r border-white/[0.08] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-10">
         <Image
@@ -57,14 +57,16 @@ export function AuthShell({
       </div>
 
       {/* Form Side */}
-      <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7">
-        <div className="flex items-center justify-between">
-          <div className="lg:hidden">
+      <div className="flex flex-col justify-between p-5 sm:p-10 lg:col-span-7">
+        <div className="flex items-center justify-between gap-2">
+          <div className="shrink-0 lg:hidden">
             <BrandLogo />
           </div>
-          <Link href="/" className="btn-ghost ml-auto">
+          <Link href="/" className="btn-ghost ml-auto whitespace-nowrap px-3 text-xs sm:px-5 sm:text-sm">
             <ArrowLeft className="h-4 w-4" />
-            Back to Home
+            <span>
+              <span className="hidden sm:inline">Back to </span>Home
+            </span>
           </Link>
         </div>
 

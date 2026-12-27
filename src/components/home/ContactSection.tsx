@@ -62,7 +62,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="relative border-t border-white/[0.06] bg-[#070709] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#070709] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="mb-14 max-w-2xl">
@@ -84,7 +84,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
           <Reveal className="lg:col-span-6">
             <form
               onSubmit={handleSubmit}
-              className="glass-card space-y-5 rounded-3xl p-7 sm:p-9"
+              className="glass-card space-y-5 rounded-3xl p-5 sm:p-9"
             >
               {/* Honeypot anti-spam */}
               <input
@@ -108,6 +108,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                   <input
                     id="contact-name"
                     required
+                    autoComplete="name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Your name"
@@ -124,6 +125,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                   <input
                     id="contact-phone"
                     type="tel"
+                    autoComplete="tel"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+91 98765 43210"
@@ -143,6 +145,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                   id="contact-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="you@example.com"
@@ -192,7 +195,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
 
           {/* Details + Map */}
           <Reveal delay={0.12} className="flex flex-col gap-6 lg:col-span-6">
-            <div className="glass-card grid gap-5 rounded-3xl p-7 sm:grid-cols-2">
+            <div className="glass-card grid gap-5 rounded-3xl p-5 sm:grid-cols-2 sm:p-7">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 h-4 w-4 shrink-0 text-lime-iron" />
                 <div>
@@ -224,7 +227,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                   </p>
                   <a
                     href={`mailto:${contact.email}`}
-                    className="mt-1 block text-sm text-zinc-200 hover:text-lime-iron"
+                    className="mt-1 block break-all text-sm text-zinc-200 hover:text-lime-iron sm:break-normal"
                   >
                     {contact.email}
                   </a>
@@ -241,12 +244,12 @@ export function ContactSection({ contact }: ContactSectionProps) {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={contact.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary flex-1"
+                className="btn-primary w-full whitespace-nowrap sm:flex-1"
               >
                 <MessageCircle className="h-4 w-4" />
                 Chat on WhatsApp
@@ -255,7 +258,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                 href={contact.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary flex-1"
+                className="btn-secondary w-full whitespace-nowrap sm:flex-1"
               >
                 <Instagram className="h-4 w-4" />
                 Follow Instagram

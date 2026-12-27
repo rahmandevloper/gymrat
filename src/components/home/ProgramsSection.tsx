@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Gauge, X } from "lucide-react";
@@ -15,10 +15,19 @@ interface ProgramsSectionProps {
 export function ProgramsSection({ programs }: ProgramsSectionProps) {
   const [selected, setSelected] = useState<Program | null>(null);
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
   return (
     <section
       id="programs"
-      className="relative border-t border-white/[0.06] bg-[#070709] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#070709] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -93,7 +102,10 @@ export function ProgramsSection({ programs }: ProgramsSectionProps) {
               exit={{ opacity: 0, scale: 0.94, y: 18 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/15 bg-[#0D0F14] shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label={selected.title}
+              className="relative max-h-[90svh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0D0F14] shadow-2xl"
             >
               <button
                 type="button"
@@ -134,18 +146,18 @@ export function ProgramsSection({ programs }: ProgramsSectionProps) {
                   {selected.full_description}
                 </p>
 
-                <div className="mt-7 flex flex-wrap gap-3">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <Link
                     href="/#membership"
                     onClick={() => setSelected(null)}
-                    className="btn-primary flex-1"
+                    className="btn-primary w-full sm:flex-1"
                   >
                     Join This Program
                   </Link>
                   <Link
                     href="/#schedule"
                     onClick={() => setSelected(null)}
-                    className="btn-secondary flex-1"
+                    className="btn-secondary w-full sm:flex-1"
                   >
                     View Schedule
                   </Link>

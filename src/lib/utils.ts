@@ -70,6 +70,7 @@ export function isRazorpayConfigured(): boolean {
 export function getSiteUrl(): string {
   const url = process.env.NEXT_PUBLIC_SITE_URL;
   if (url && url.startsWith("http")) return url.replace(/\/$/, "");
+  if (process.env.NODE_ENV === "production") return "https://iadevloper.online";
   return "http://localhost:3000";
 }
 

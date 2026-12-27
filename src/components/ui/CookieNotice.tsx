@@ -30,7 +30,7 @@ export function CookieNotice() {
   if (!show) return null;
 
   return (
-    <div className="no-print fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
+    <div className="no-print fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-4 sm:left-1/2 sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:-translate-x-1/2">
       <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#0E1015]/95 p-4 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-lime-iron" />

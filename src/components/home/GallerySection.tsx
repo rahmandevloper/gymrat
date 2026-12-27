@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Expand, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -15,6 +15,15 @@ interface GallerySectionProps {
 export function GallerySection({ items }: GallerySectionProps) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(items.map((i) => i.category)));
@@ -32,7 +41,7 @@ export function GallerySection({ items }: GallerySectionProps) {
   return (
     <section
       id="gallery"
-      className="relative border-t border-white/[0.06] bg-[#070709] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#070709] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -113,7 +122,10 @@ export function GallerySection({ items }: GallerySectionProps) {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#0A0B0F]"
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightbox.title}
+              className="relative max-h-[90svh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0A0B0F]"
             >
               <button
                 type="button"

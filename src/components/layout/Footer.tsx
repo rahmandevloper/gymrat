@@ -154,7 +154,7 @@ export function Footer({ contact }: FooterProps) {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 shrink-0 text-lime-iron" />
-                <a href={`mailto:${contact.email}`} className="hover:text-white">
+                <a href={`mailto:${contact.email}`} className="break-all hover:text-white sm:break-normal">
                   {contact.email}
                 </a>
               </li>

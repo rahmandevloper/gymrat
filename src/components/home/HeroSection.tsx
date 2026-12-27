@@ -24,7 +24,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
     <section
       id="home"
       ref={ref}
-      className="relative flex min-h-screen items-center overflow-hidden bg-obsidian pt-24 pb-20"
+      className="relative flex min-h-[100svh] items-center overflow-hidden bg-obsidian pt-24 pb-20 sm:pb-24"
     >
       {/* Parallax Background Photography */}
       <motion.div
@@ -70,7 +70,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.08 }}
-            className="font-display text-6xl font-extrabold uppercase leading-[0.88] tracking-tight text-white sm:text-7xl lg:text-[6.2rem]"
+            className="font-display text-[2.6rem] font-extrabold uppercase leading-[0.9] tracking-tight text-white min-[390px]:text-5xl sm:text-7xl lg:text-[6.2rem]"
           >
             {hero.heading.split(" ").slice(0, 2).join(" ")}
             <br />
@@ -83,7 +83,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.18 }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg"
+            className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-300 sm:mt-6 sm:text-lg"
           >
             {hero.subheading}
           </motion.p>
@@ -92,13 +92,13 @@ export function HeroSection({ hero }: HeroSectionProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.28 }}
-            className="mt-9 flex flex-wrap items-center gap-4"
+            className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
           >
-            <Link href="/checkout?plan=pro" className="btn-primary">
+            <Link href="/checkout?plan=pro" className="btn-primary w-full sm:w-auto">
               {hero.primary_cta}
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/#membership" className="btn-secondary">
+            <Link href="/#membership" className="btn-secondary w-full sm:w-auto">
               {hero.secondary_cta}
             </Link>
           </motion.div>
@@ -108,9 +108,9 @@ export function HeroSection({ hero }: HeroSectionProps) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.38 }}
-            className="mt-12 inline-flex max-w-xl items-center gap-4 border-l-2 border-lime-iron pl-5"
+            className="mt-9 inline-flex max-w-xl items-center gap-4 border-l-2 border-lime-iron pl-4 sm:mt-12 sm:pl-5"
           >
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-zinc-300 sm:text-[13px]">
+            <p className="font-mono text-[11px] font-medium uppercase leading-relaxed tracking-[0.1em] text-zinc-300 sm:text-[13px] sm:tracking-[0.18em]">
               &ldquo;{hero.quote}&rdquo;
             </p>
           </motion.div>
@@ -121,7 +121,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
       <a
         href="#about"
         aria-label="Scroll to About Us"
-        className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em] text-zinc-400 transition-colors hover:text-lime-iron"
+        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em] text-zinc-400 transition-colors hover:text-lime-iron sm:flex"
       >
         <span>Scroll</span>
         <ChevronDown className="h-4 w-4 animate-bounce" />

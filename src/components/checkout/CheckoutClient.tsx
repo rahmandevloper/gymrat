@@ -291,28 +291,28 @@ export function CheckoutClient({
   }
 
   return (
-    <div className="min-h-screen bg-obsidian py-12 sm:py-16">
+    <div className="min-h-[100svh] bg-obsidian py-8 sm:py-16">
       <div className="container-iron max-w-5xl">
-        <div className="flex items-center justify-between">
-          <BrandLogo />
-          <Link href="/#membership" className="btn-ghost">
+        <div className="flex items-center justify-between gap-2">
+          <BrandLogo className="shrink-0" />
+          <Link href="/#membership" className="btn-ghost whitespace-nowrap px-3 text-xs sm:px-5 sm:text-sm">
             <ArrowLeft className="h-4 w-4" />
-            All Plans
+            <span>Plans</span>
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12">
           {/* Plan Picker */}
           <div className="space-y-6 lg:col-span-7">
             <div>
               <p className="label-eyebrow">Step 1 · Confirm Plan</p>
-              <h1 className="mt-2 font-display text-4xl font-extrabold uppercase text-white">
+              <h1 className="mt-2 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
                 Complete Your Membership
               </h1>
-              <p className="mt-2 text-sm text-zinc-400">
+              <p className="mt-2 break-words text-sm text-zinc-400">
                 Logged in as{" "}
                 <span className="font-semibold text-white">{user.fullName}</span> (
-                {user.email})
+                <span className="break-all sm:break-normal">{user.email}</span>)
               </p>
             </div>
 
@@ -331,7 +331,7 @@ export function CheckoutClient({
                         : "border-white/10 bg-[#0E1015] hover:border-white/25"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <div>
                         <p className="font-display text-2xl font-bold uppercase text-white">
                           {plan.name}
@@ -340,7 +340,7 @@ export function CheckoutClient({
                           {plan.duration_days} days validity · {plan.tagline}
                         </p>
                       </div>
-                      <div className="text-right">
+                      <div className="sm:text-right">
                         <p className="font-display text-3xl font-extrabold text-lime-iron">
                           {formatINR(plan.price_inr)}
                         </p>

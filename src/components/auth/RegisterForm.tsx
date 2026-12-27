@@ -149,6 +149,7 @@ export function RegisterForm({ nextPath, configured }: RegisterFormProps) {
               id="reg-email"
               type="email"
               required
+              autoComplete="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="you@example.com"
@@ -166,6 +167,7 @@ export function RegisterForm({ nextPath, configured }: RegisterFormProps) {
               id="reg-phone"
               type="tel"
               required
+              autoComplete="tel"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="+91 98765 43210"
@@ -186,6 +188,7 @@ export function RegisterForm({ nextPath, configured }: RegisterFormProps) {
               id="reg-pass"
               type="password"
               required
+              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               placeholder="Min 8 chars, 1 A-Z, 1 0-9"
@@ -203,6 +206,7 @@ export function RegisterForm({ nextPath, configured }: RegisterFormProps) {
               id="reg-confirm"
               type="password"
               required
+              autoComplete="new-password"
               value={form.confirmPassword}
               onChange={(e) =>
                 setForm({ ...form, confirmPassword: e.target.value })

@@ -69,7 +69,7 @@ export function ClassScheduleSection({
   return (
     <section
       id="schedule"
-      className="relative border-t border-white/[0.06] bg-[#08090C] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#08090C] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -145,7 +145,7 @@ export function ClassScheduleSection({
                       </p>
                     )}
 
-                    <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-zinc-300">
+                    <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs text-zinc-300 min-[390px]:grid-cols-2 min-[390px]:gap-3">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-3.5 w-3.5 text-lime-iron" />
                         <span>{formatDate(cls.class_date)}</span>
@@ -190,7 +190,7 @@ export function ClassScheduleSection({
                       disabled={isFull || isBooked || loadingId === cls.id}
                       onClick={() => handleBook(cls)}
                       className={cn(
-                        "mt-6 w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.16em] transition-all",
+                        "mt-6 min-h-[44px] w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.16em] transition-all",
                         isBooked
                           ? "border border-lime-iron/40 bg-lime-iron/15 text-lime-iron"
                           : isFull

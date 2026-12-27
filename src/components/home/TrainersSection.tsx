@@ -11,7 +11,7 @@ export function TrainersSection({ trainers }: TrainersSectionProps) {
   return (
     <section
       id="trainers"
-      className="relative border-t border-white/[0.06] bg-[#08090C] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#08090C] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

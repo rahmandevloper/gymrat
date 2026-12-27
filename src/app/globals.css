@@ -16,14 +16,34 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg-obsidian);
   color: #f5f7fa;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--bg-obsidian);
   color: #f5f7fa;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible keyboard focus indicators */
+:focus-visible {
+  outline: 2px solid #c6ff00;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 ::selection {
@@ -60,27 +80,27 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-iron px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-obsidian transition-all duration-200 hover:bg-lime-hover hover:shadow-[0_0_28px_rgba(198,255,0,0.35)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-lime-iron px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-obsidian transition-all duration-200 hover:bg-lime-hover hover:shadow-[0_0_28px_rgba(198,255,0,0.35)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-7 sm:py-3.5 sm:text-sm;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md transition-all duration-200 hover:border-lime-iron/70 hover:bg-white/[0.08] hover:text-lime-iron active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md transition-all duration-200 hover:border-lime-iron/70 hover:bg-white/[0.08] hover:text-lime-iron active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-7 sm:py-3.5 sm:text-sm;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white sm:px-5 sm:py-2.5;
   }
 
   .input-dark {
-    @apply w-full rounded-xl border border-white/[0.1] bg-[#0B0C10]/90 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition-all focus:border-lime-iron/60 focus:ring-2 focus:ring-lime-iron/15 disabled:opacity-60;
+    @apply w-full rounded-xl border border-white/[0.1] bg-[#0B0C10]/90 px-4 py-3 text-base text-white placeholder-zinc-500 outline-none transition-all focus:border-lime-iron/60 focus:ring-2 focus:ring-lime-iron/15 disabled:opacity-60 sm:text-sm;
   }
 
   .label-eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-lime-iron;
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-lime-iron sm:text-xs sm:tracking-[0.24em];
   }
 
   .section-heading {
-    @apply font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl;
+    @apply font-display text-[2.15rem] font-extrabold uppercase leading-[0.98] tracking-tight text-white sm:text-5xl lg:text-6xl;
   }
 
   .container-iron {

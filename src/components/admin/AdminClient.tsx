@@ -342,36 +342,38 @@ export function AdminClient({
   return (
     <div className="min-h-screen bg-obsidian">
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#070709]/90 backdrop-blur-xl">
-        <div className="container-iron flex items-center justify-between py-4">
-          <div className="flex items-center gap-4">
+        <div className="container-iron flex items-center justify-between gap-2 py-3.5 sm:py-4">
+          <div className="flex shrink-0 items-center gap-3">
             <BrandLogo />
             <span className="hidden items-center gap-1.5 rounded-full border border-lime-iron/35 bg-lime-iron/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-lime-iron sm:inline-flex">
               <Shield className="h-3 w-3" />
               Admin Portal
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden text-xs text-zinc-400 md:inline">
               {adminName}
             </span>
-            <Link href="/" className="btn-ghost text-xs">
-              View Site
+            <Link href="/" className="btn-ghost whitespace-nowrap px-3 text-xs sm:px-4">
+              <span className="hidden sm:inline">View Site</span>
+              <span className="sm:hidden">Site</span>
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-red-500/40 hover:text-red-300"
+              aria-label="Logout"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-red-500/40 hover:text-red-300 sm:px-4"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="container-iron py-8">
+      <main className="container-iron py-6 sm:py-8">
         {/* Nav Pills */}
-        <div className="mb-8 flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
+        <div className="-mx-4 mb-8 flex gap-2 overflow-x-auto border-b border-white/[0.08] px-4 pb-4 sm:mx-0 sm:flex-wrap sm:px-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -380,7 +382,7 @@ export function AdminClient({
                 type="button"
                 onClick={() => setTab(item.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-all",
+                  "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all",
                   tab === item.key
                     ? "bg-lime-iron text-obsidian"
                     : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:text-white"

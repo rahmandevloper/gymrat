@@ -10,7 +10,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
   return (
     <section
       id="testimonials"
-      className="relative border-t border-white/[0.06] bg-[#08090C] py-24 lg:py-32"
+      className="relative border-t border-white/[0.06] bg-[#08090C] py-16 sm:py-24 lg:py-32"
     >
       <div className="container-iron">
         <Reveal className="mx-auto max-w-2xl text-center">
@@ -31,7 +31,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {testimonials.map((t, idx) => (
             <Reveal key={t.id} delay={idx * 0.08}>
-              <article className="glass-card relative flex h-full flex-col rounded-3xl p-7 transition-colors hover:border-lime-iron/35">
+              <article className="glass-card relative flex h-full flex-col rounded-3xl p-5 transition-colors hover:border-lime-iron/35 sm:p-7">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1">
                     {Array.from({ length: 5 }).map((_, starIdx) => (

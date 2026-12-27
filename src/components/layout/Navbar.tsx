@@ -42,25 +42,39 @@ export function Navbar({ user }: NavbarProps) {
     setMobileOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
   return (
     <header
       className={cn(
         "no-print fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-white/[0.08] bg-[#070709]/85 py-3 backdrop-blur-xl"
-          : "bg-gradient-to-b from-black/80 via-black/40 to-transparent py-5"
+        scrolled || mobileOpen
+          ? "border-b border-white/[0.08] bg-[#070709]/92 py-3 backdrop-blur-xl"
+          : "bg-gradient-to-b from-black/80 via-black/40 to-transparent py-4 sm:py-5"
       )}
     >
-      <div className="container-iron flex items-center justify-between gap-4">
-        <BrandLogo />
+      <div className="container-iron flex items-center justify-between gap-3">
+        <BrandLogo className="shrink-0" />
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-3.5 lg:flex xl:gap-6">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:text-lime-iron"
+              className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 transition-colors hover:text-lime-iron xl:text-xs xl:tracking-[0.14em]"
             >
               {link.label}
             </Link>
@@ -68,13 +82,13 @@ export function Navbar({ user }: NavbarProps) {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
           {user ? (
             <>
               {user.role === "admin" && (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-lime-iron/30 bg-lime-iron/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-lime-iron transition-colors hover:bg-lime-iron hover:text-obsidian"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-lime-iron/30 bg-lime-iron/10 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-lime-iron transition-colors hover:bg-lime-iron hover:text-obsidian xl:px-4 xl:text-xs"
                 >
                   <Shield className="h-3.5 w-3.5" />
                   Admin
@@ -82,7 +96,7 @@ export function Navbar({ user }: NavbarProps) {
               )}
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-lime-iron/60 hover:text-lime-iron"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:border-lime-iron/60 hover:text-lime-iron xl:px-4 xl:text-xs"
               >
                 <User className="h-3.5 w-3.5" />
                 {user.fullName.split(" ")[0] || "Dashboard"}
@@ -91,14 +105,14 @@ export function Navbar({ user }: NavbarProps) {
           ) : (
             <Link
               href="/login"
-              className="text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:text-lime-iron px-3 py-2"
+              className="whitespace-nowrap px-3 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:text-lime-iron xl:text-xs"
             >
               Login
             </Link>
           )}
           <Link
             href="/#membership"
-            className="rounded-full bg-lime-iron px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-obsidian transition-all hover:bg-lime-hover hover:shadow-[0_0_24px_rgba(198,255,0,0.35)]"
+            className="whitespace-nowrap rounded-full bg-lime-iron px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-obsidian transition-all hover:bg-lime-hover hover:shadow-[0_0_24px_rgba(198,255,0,0.35)] xl:px-5 xl:text-xs"
           >
             Join Now
           </Link>
@@ -108,8 +122,10 @@ export function Navbar({ user }: NavbarProps) {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white lg:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition-colors hover:border-lime-iron/50 lg:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -119,13 +135,14 @@ export function Navbar({ user }: NavbarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-drawer"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-b border-white/10 bg-[#0A0B0F]/98 backdrop-blur-2xl lg:hidden"
+            className="max-h-[calc(100svh-4.5rem)] overflow-y-auto border-b border-white/10 bg-[#0A0B0F]/98 backdrop-blur-2xl lg:hidden"
           >
-            <nav className="container-iron flex flex-col gap-1 py-6">
+            <nav aria-label="Mobile navigation" className="container-iron flex flex-col gap-1 py-5">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.label}
