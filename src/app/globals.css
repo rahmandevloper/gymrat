@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #070709;
+  --bg-surface: #0e0f13;
+  --bg-card: rgba(18, 20, 26, 0.72);
+  --accent-lime: #c6ff00;
+  --accent-lime-hover: #d7ff45;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: #f5f7fa;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: #f5f7fa;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #c6ff00;
+  color: #070709;
+}
+
+/* Premium custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232631;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c6ff00;
+}
+
+@layer components {
+  .glass-card {
+    @apply border border-white/[0.08] bg-[#101217]/70 backdrop-blur-xl shadow-[0_18px_50px_-20px_rgba(0,0,0,0.8)];
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300 hover:border-lime-iron/40 hover:bg-[#141720]/80 hover:-translate-y-1;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-iron px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-obsidian transition-all duration-200 hover:bg-lime-hover hover:shadow-[0_0_28px_rgba(198,255,0,0.35)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md transition-all duration-200 hover:border-lime-iron/70 hover:bg-white/[0.08] hover:text-lime-iron active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white;
+  }
+
+  .input-dark {
+    @apply w-full rounded-xl border border-white/[0.1] bg-[#0B0C10]/90 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition-all focus:border-lime-iron/60 focus:ring-2 focus:ring-lime-iron/15 disabled:opacity-60;
+  }
+
+  .label-eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-lime-iron;
+  }
+
+  .section-heading {
+    @apply font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl;
+  }
+
+  .container-iron {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Noise overlay for editorial film depth */
+.noise-overlay {
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
