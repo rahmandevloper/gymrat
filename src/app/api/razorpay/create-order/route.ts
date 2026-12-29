@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     // Fetch authoritative plan pricing directly from Supabase (never trust client price)
     const { data: plan, error: planError } = await supabase
       .from("membership_plans")
-      .select("id, slug, name, price_inr, duration_days, is_active")
+      .select("id, slug, name, price_inr, duration_days, is_active, is_trial")
       .eq("id", parsed.data.planId)
       .eq("is_active", true)
       .single();
@@ -61,6 +61,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Selected membership plan is not available." },
         { status: 404 }
+      );
+    }
+
+    if (plan.is_trial || plan.price_inr <= 0) {
+      return NextResponse.json(
+        {
+          error:
+            "The 7-Day Free Trial does not require payment. Activate it directly from /free-trial.",
+        },
+        { status: 400 }
       );
     }
 

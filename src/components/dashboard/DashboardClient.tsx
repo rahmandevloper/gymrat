@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   Calendar,
   CreditCard,
   FileText,
@@ -14,6 +15,7 @@ import {
   Printer,
   RefreshCw,
   Shield,
+  Sparkles,
   User,
   X,
 } from "lucide-react";
@@ -21,7 +23,13 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 import { cn, formatDate, formatINR, formatTime } from "@/lib/utils";
-import type { ClassBooking, Membership, Payment, Profile } from "@/lib/types";
+import type {
+  ClassBooking,
+  Membership,
+  MembershipPlan,
+  Payment,
+  Profile,
+} from "@/lib/types";
 
 type TabKey = "overview" | "classes" | "payments" | "settings";
 
@@ -30,6 +38,7 @@ interface DashboardClientProps {
   memberships: Membership[];
   payments: Payment[];
   bookings: ClassBooking[];
+  paidPlans?: MembershipPlan[];
 }
 
 export function DashboardClient({
@@ -37,6 +46,7 @@ export function DashboardClient({
   memberships,
   payments,
   bookings: initialBookings,
+  paidPlans = [],
 }: DashboardClientProps) {
   const [tab, setTab] = useState<TabKey>("overview");
   const [profile, setProfile] = useState(initialProfile);
@@ -60,6 +70,43 @@ export function DashboardClient({
     memberships.find(
       (m) => m.status === "active" && new Date(m.expires_at) > new Date()
     ) ?? null;
+
+  const isActiveTrial = Boolean(
+    activeMembership && (activeMembership.is_trial || activeMembership.plan?.is_trial)
+  );
+
+  const trialRecord =
+    memberships.find((m) => m.is_trial || m.plan?.is_trial) ?? null;
+
+  const isTrialExpired = Boolean(
+    !activeMembership &&
+      trialRecord &&
+      (trialRecord.status === "expired" ||
+        trialRecord.status === "cancelled" ||
+        new Date(trialRecord.expires_at) <= new Date())
+  );
+
+  const activeDaysRemaining = activeMembership
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(activeMembership.expires_at).getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24)
+        )
+      )
+    : 0;
+
+  const activeProgressPct = activeMembership
+    ? (() => {
+        const total =
+          new Date(activeMembership.expires_at).getTime() -
+          new Date(activeMembership.starts_at).getTime();
+        const elapsed =
+          Date.now() - new Date(activeMembership.starts_at).getTime();
+        if (total <= 0) return 100;
+        return Math.min(100, Math.max(0, (elapsed / total) * 100));
+      })()
+    : 0;
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -242,105 +289,294 @@ export function DashboardClient({
 
         {/* OVERVIEW */}
         {tab === "overview" && (
-          <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            {/* Active Membership Card */}
-            <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-3xl border border-lime-iron/35 bg-gradient-to-br from-[#141A0B] via-[#0E1015] to-[#0A0B0F] p-7 sm:p-9">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-lime-iron">
-                      Current Membership
-                    </p>
-                    <h2 className="mt-2 font-display text-4xl font-extrabold uppercase text-white">
-                      {activeMembership?.plan?.name ?? "No Active Plan"}
-                    </h2>
+          <div className="mt-8 space-y-6">
+            {/* Expired Free Trial Notification Banner */}
+            {isTrialExpired && trialRecord && (
+              <div className="rounded-3xl border border-amber-500/40 bg-amber-500/10 p-5 sm:p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-400" />
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+                        {trialRecord.status === "cancelled"
+                          ? "Free Trial Revoked"
+                          : "7-Day Free Trial Expired"}
+                      </p>
+                      <p className="mt-1 text-sm text-amber-100/90">
+                        Your free trial ({trialRecord.membership_code}) ended on{" "}
+                        <span className="font-semibold text-white">
+                          {formatDate(trialRecord.expires_at)}
+                        </span>
+                        . You were never charged. Upgrade to a paid plan below to
+                        keep training!
+                      </p>
+                    </div>
                   </div>
-                  <span
-                    className={cn(
-                      "rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider",
-                      activeMembership
-                        ? "border border-lime-iron/40 bg-lime-iron/15 text-lime-iron"
-                        : "border border-white/15 bg-white/5 text-zinc-400"
-                    )}
+                  <Link
+                    href="/checkout?plan=pro"
+                    className="btn-primary shrink-0 whitespace-nowrap"
                   >
-                    {activeMembership ? "Active" : "Inactive"}
-                  </span>
+                    Upgrade Now
+                  </Link>
                 </div>
+              </div>
+            )}
 
-                {activeMembership ? (
-                  <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            <div className="grid gap-6 lg:grid-cols-12">
+              {/* Active Membership Card */}
+              <div className="lg:col-span-7">
+                <div
+                  className={cn(
+                    "relative overflow-hidden rounded-3xl border p-6 sm:p-9",
+                    isActiveTrial
+                      ? "border-emerald-400/45 bg-gradient-to-br from-[#0A1F18] via-[#0E1315] to-[#0A0B0F]"
+                      : "border-lime-iron/35 bg-gradient-to-br from-[#141A0B] via-[#0E1015] to-[#0A0B0F]"
+                  )}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                        Membership ID
-                      </p>
-                      <p className="mt-1 font-mono text-sm font-bold text-lime-iron">
-                        {activeMembership.membership_code}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p
+                          className={cn(
+                            "text-[11px] font-bold uppercase tracking-[0.24em]",
+                            isActiveTrial ? "text-emerald-400" : "text-lime-iron"
+                          )}
+                        >
+                          Current Membership
+                        </p>
+                        {isActiveTrial && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-obsidian">
+                            <Sparkles className="h-3 w-3" />
+                            Free Trial
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
+                        {activeMembership?.plan?.name ??
+                          (isTrialExpired ? "Trial Expired" : "No Active Plan")}
+                      </h2>
                     </div>
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                        Purchase Date
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-white">
-                        {formatDate(activeMembership.starts_at)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                        Expiry Date
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-white">
-                        {formatDate(activeMembership.expires_at)}
-                      </p>
-                    </div>
+                    <span
+                      className={cn(
+                        "rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider",
+                        activeMembership
+                          ? isActiveTrial
+                            ? "border border-emerald-400/40 bg-emerald-400/15 text-emerald-300"
+                            : "border border-lime-iron/40 bg-lime-iron/15 text-lime-iron"
+                          : isTrialExpired
+                            ? "border border-amber-500/40 bg-amber-500/15 text-amber-300"
+                            : "border border-white/15 bg-white/5 text-zinc-400"
+                      )}
+                    >
+                      {activeMembership
+                        ? "Active"
+                        : isTrialExpired
+                          ? trialRecord?.status === "cancelled"
+                            ? "Revoked"
+                            : "Expired"
+                          : "Inactive"}
+                    </span>
                   </div>
-                ) : (
-                  <div className="mt-6 space-y-4">
-                    <p className="text-sm text-zinc-400">
-                      Choose a membership plan to unlock full gym access, priority
-                      class bookings, and your digital membership ID.
-                    </p>
-                    <Link href="/#membership" className="btn-primary">
-                      Explore Plans
-                    </Link>
-                  </div>
-                )}
+
+                  {activeMembership ? (
+                    <div className="mt-8 space-y-6">
+                      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                            Membership ID
+                          </p>
+                          <p
+                            className={cn(
+                              "mt-1 font-mono text-sm font-bold",
+                              isActiveTrial ? "text-emerald-400" : "text-lime-iron"
+                            )}
+                          >
+                            {activeMembership.membership_code}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                            Start Date
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {formatDate(activeMembership.starts_at)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                            Expiry Date
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {formatDate(activeMembership.expires_at)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                            Days Remaining
+                          </p>
+                          <p
+                            className={cn(
+                              "mt-1 text-sm font-bold",
+                              activeDaysRemaining <= 2
+                                ? "text-amber-300"
+                                : isActiveTrial
+                                  ? "text-emerald-400"
+                                  : "text-lime-iron"
+                            )}
+                          >
+                            {activeDaysRemaining}{" "}
+                            {activeDaysRemaining === 1 ? "day" : "days"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 flex justify-between text-[11px] text-zinc-400">
+                          <span>
+                            {isActiveTrial ? "Trial Progress" : "Membership Period"}
+                          </span>
+                          <span>{Math.round(activeProgressPct)}% elapsed</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={cn(
+                              "h-full rounded-full transition-all duration-500",
+                              isActiveTrial ? "bg-emerald-400" : "bg-lime-iron"
+                            )}
+                            style={{ width: `${activeProgressPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {isActiveTrial && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 p-4 text-xs text-zinc-300">
+                          <span>
+                            Zero auto-charge when your trial ends. Love the club?
+                            Lock in Starter, Pro, or Elite anytime.
+                          </span>
+                          <Link
+                            href="/checkout?plan=pro"
+                            className="font-bold uppercase tracking-wider text-lime-iron hover:underline"
+                          >
+                            Upgrade Plan →
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-6 space-y-4">
+                      <p className="text-sm text-zinc-400">
+                        {isTrialExpired
+                          ? "Choose one of our flexible monthly memberships below to reactivate full access and continue booking classes."
+                          : "Start risk-free with a 7-Day Free Trial (₹0) or select a Starter, Pro, or Elite plan for full club access."}
+                      </p>
+                      <div className="flex flex-col gap-3 sm:flex-row">
+                        {!trialRecord && (
+                          <Link
+                            href="/free-trial"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-emerald-400 px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-obsidian transition-colors hover:bg-emerald-300 sm:text-sm"
+                          >
+                            <Sparkles className="h-4 w-4" />
+                            Start 7-Day Free Trial (₹0)
+                          </Link>
+                        )}
+                        <Link href="/#membership" className="btn-primary">
+                          Explore Paid Plans
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Quick Metrics */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+                <div className="glass-card rounded-2xl p-6">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                    Upcoming Classes Booked
+                  </p>
+                  <p className="mt-2 font-display text-4xl font-extrabold text-white">
+                    {bookings.length}
+                  </p>
+                  <Link
+                    href="/#schedule"
+                    className="mt-3 inline-block text-xs font-bold uppercase tracking-wider text-lime-iron hover:underline"
+                  >
+                    Browse Class Timetable →
+                  </Link>
+                </div>
+                <div className="glass-card rounded-2xl p-6">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                    Profile Summary
+                  </p>
+                  <p className="mt-2 font-semibold text-white">{profile.full_name}</p>
+                  <p className="mt-0.5 text-sm text-zinc-400">
+                    {profile.phone || "No phone number added"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab("settings")}
+                    className="mt-3 text-xs font-bold uppercase tracking-wider text-lime-iron hover:underline"
+                  >
+                    Edit Profile →
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Quick Metrics */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-              <div className="glass-card rounded-2xl p-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                  Upcoming Classes Booked
-                </p>
-                <p className="mt-2 font-display text-4xl font-extrabold text-white">
-                  {bookings.length}
-                </p>
-                <Link
-                  href="/#schedule"
-                  className="mt-3 inline-block text-xs font-bold uppercase tracking-wider text-lime-iron hover:underline"
-                >
-                  Browse Class Timetable →
-                </Link>
+            {/* Upgrade Paid Plans Section when user has no active paid plan */}
+            {(!activeMembership || isActiveTrial) && paidPlans.length > 0 && (
+              <div className="glass-card rounded-3xl p-6 sm:p-8">
+                <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                  <div>
+                    <p className="label-eyebrow">Continue Your Momentum</p>
+                    <h3 className="mt-1 font-display text-2xl font-extrabold uppercase text-white sm:text-3xl">
+                      Paid Membership Plans
+                    </h3>
+                  </div>
+                  <p className="text-xs text-zinc-400">
+                    Secure Razorpay checkout · No auto-conversion
+                  </p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-3">
+                  {paidPlans.map((plan) => (
+                    <div
+                      key={plan.id}
+                      className={cn(
+                        "flex flex-col rounded-2xl border p-5",
+                        plan.is_popular
+                          ? "border-lime-iron/50 bg-lime-iron/[0.05]"
+                          : "border-white/10 bg-black/25"
+                      )}
+                    >
+                      <h4 className="font-display text-xl font-bold uppercase text-white">
+                        {plan.name}
+                      </h4>
+                      <p className="mt-1 font-display text-3xl font-extrabold text-lime-iron">
+                        {formatINR(plan.price_inr)}
+                        <span className="ml-1 font-sans text-xs font-medium text-zinc-400">
+                          / {plan.duration_days}d
+                        </span>
+                      </p>
+                      <ul className="mt-4 flex-1 space-y-1.5 text-xs text-zinc-300">
+                        {plan.features.slice(0, 4).map((f) => (
+                          <li key={f}>• {f}</li>
+                        ))}
+                      </ul>
+                      <Link
+                        href={`/checkout?plan=${encodeURIComponent(plan.slug)}`}
+                        className={cn(
+                          "mt-5 w-full py-2.5 text-xs",
+                          plan.is_popular ? "btn-primary" : "btn-secondary"
+                        )}
+                      >
+                        Choose {plan.name.replace(" PLAN", "")}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="glass-card rounded-2xl p-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                  Profile Summary
-                </p>
-                <p className="mt-2 font-semibold text-white">{profile.full_name}</p>
-                <p className="mt-0.5 text-sm text-zinc-400">
-                  {profile.phone || "No phone number added"}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setTab("settings")}
-                  className="mt-3 text-xs font-bold uppercase tracking-wider text-lime-iron hover:underline"
-                >
-                  Edit Profile →
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         )}
 

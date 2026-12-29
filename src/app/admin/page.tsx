@@ -48,6 +48,9 @@ export default async function AdminPage() {
     redirect("/dashboard?error=unauthorized");
   }
 
+  // Sweep overdue memberships in Postgres before loading admin metrics/records
+  await supabase.rpc("expire_overdue_memberships");
+
   const [
     statsRes,
     profilesRes,
@@ -72,14 +75,14 @@ export default async function AdminPage() {
     supabase
       .from("memberships")
       .select(
-        "id, membership_code, user_id, plan_id, status, starts_at, expires_at, payment_id, created_at, updated_at, plan:membership_plans(id, name, slug, price_inr, duration_days), profile:profiles(id, full_name, email, phone)"
+        "id, membership_code, user_id, plan_id, status, is_trial, starts_at, expires_at, payment_id, created_at, updated_at, plan:membership_plans(id, name, slug, price_inr, duration_days, is_trial), profile:profiles(id, full_name, email, phone)"
       )
       .order("created_at", { ascending: false })
       .limit(200),
     supabase
       .from("membership_plans")
       .select(
-        "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, sort_order, created_at, updated_at"
+        "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, is_trial, sort_order, created_at, updated_at"
       )
       .order("sort_order", { ascending: true }),
     supabase
@@ -142,6 +145,11 @@ export default async function AdminPage() {
           active_memberships: number;
           total_revenue_inr: number;
           new_registrations: number;
+          total_trials?: number;
+          active_trials?: number;
+          expired_trials?: number;
+          revoked_trials?: number;
+          trial_conversions?: number;
         })
       : null;
 

@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   Shield,
+  Sparkles,
   Trash2,
   Users,
   Award,
@@ -23,6 +24,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AdminCmsTab } from "@/components/admin/AdminCmsTab";
+import { AdminTrialsTab } from "@/components/admin/AdminTrialsTab";
 import { cn, formatDate, formatINR, formatTime } from "@/lib/utils";
 import type {
   ClassBooking,
@@ -41,6 +43,7 @@ import type {
 
 type AdminTab =
   | "analytics"
+  | "trials"
   | "members"
   | "plans"
   | "payments"
@@ -56,6 +59,11 @@ interface AdminClientProps {
     active_memberships: number;
     total_revenue_inr: number;
     new_registrations: number;
+    total_trials?: number;
+    active_trials?: number;
+    expired_trials?: number;
+    revoked_trials?: number;
+    trial_conversions?: number;
   } | null;
   initialMembers: Profile[];
   initialMemberships: Membership[];
@@ -91,6 +99,7 @@ export function AdminClient({
   const [search, setSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [plans, setPlans] = useState(initialPlans);
+  const [memberships, setMemberships] = useState(initialMemberships);
   const [trainers, setTrainers] = useState(initialTrainers);
   const [classes, setClasses] = useState(initialClasses);
   const [enquiries, setEnquiries] = useState(initialEnquiries);
@@ -330,6 +339,7 @@ export function AdminClient({
 
   const navItems: { key: AdminTab; label: string; icon: typeof BarChart3 }[] = [
     { key: "analytics", label: "Analytics", icon: BarChart3 },
+    { key: "trials", label: "Free Trials", icon: Sparkles },
     { key: "members", label: "Members", icon: Users },
     { key: "plans", label: "Plans", icon: Layers },
     { key: "payments", label: "Payments", icon: CreditCard },
@@ -419,6 +429,53 @@ export function AdminClient({
               ))}
             </div>
 
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  label: "Total Free Trials",
+                  value: Number(serverStats?.total_trials ?? memberships.filter((m) => m.is_trial).length),
+                  accent: "text-white",
+                },
+                {
+                  label: "Active Free Trials",
+                  value: Number(
+                    serverStats?.active_trials ??
+                      memberships.filter(
+                        (m) => m.is_trial && m.status === "active" && new Date(m.expires_at) > new Date()
+                      ).length
+                  ),
+                  accent: "text-emerald-400",
+                },
+                {
+                  label: "Expired Free Trials",
+                  value: Number(
+                    serverStats?.expired_trials ??
+                      memberships.filter(
+                        (m) =>
+                          m.is_trial &&
+                          m.status !== "cancelled" &&
+                          (m.status === "expired" || new Date(m.expires_at) <= new Date())
+                      ).length
+                  ),
+                  accent: "text-amber-300",
+                },
+                {
+                  label: "Trial-to-Paid Conversions",
+                  value: Number(serverStats?.trial_conversions ?? 0),
+                  accent: "text-lime-iron",
+                },
+              ].map((kpi) => (
+                <div key={kpi.label} className="glass-card rounded-2xl p-6">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                    {kpi.label}
+                  </p>
+                  <p className={cn("mt-2 font-display text-4xl font-extrabold", kpi.accent)}>
+                    {kpi.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="glass-card rounded-3xl p-6">
                 <h3 className="font-display text-xl font-bold uppercase text-white">
@@ -483,6 +540,19 @@ export function AdminClient({
           </div>
         )}
 
+        {/* FREE TRIALS */}
+        {tab === "trials" && (
+          <AdminTrialsTab
+            memberships={memberships}
+            serverStats={serverStats}
+            onTrialUpdated={(updated) =>
+              setMemberships((prev) =>
+                prev.map((m) => (m.id === updated.id ? updated : m))
+              )
+            }
+          />
+        )}
+
         {/* MEMBERS */}
         {tab === "members" && (
           <div className="space-y-5">
@@ -509,7 +579,7 @@ export function AdminClient({
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {filteredMembers.map((m) => {
-                    const mem = initialMemberships.find(
+                    const mem = memberships.find(
                       (x) =>
                         x.user_id === m.id &&
                         x.status === "active" &&

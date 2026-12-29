@@ -62,6 +62,7 @@ export interface MembershipPlan {
   features: string[];
   is_popular: boolean;
   is_active: boolean;
+  is_trial?: boolean;
   sort_order: number;
   created_at?: string;
   updated_at?: string;
@@ -73,6 +74,7 @@ export interface Membership {
   user_id: string;
   plan_id: string;
   status: "active" | "expired" | "cancelled" | "pending";
+  is_trial?: boolean;
   starts_at: string;
   expires_at: string;
   payment_id: string | null;

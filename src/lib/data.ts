@@ -52,7 +52,7 @@ export async function getPublicSiteData() {
       supabase
         .from("membership_plans")
         .select(
-          "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, sort_order"
+          "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, is_trial, sort_order"
         )
         .eq("is_active", true)
         .order("sort_order", { ascending: true }),

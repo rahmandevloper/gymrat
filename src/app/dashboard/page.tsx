@@ -5,6 +5,7 @@ import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import type {
   ClassBooking,
   Membership,
+  MembershipPlan,
   Payment,
   Profile,
 } from "@/lib/types";
@@ -29,7 +30,10 @@ export default async function DashboardPage() {
     redirect("/login?next=/dashboard");
   }
 
-  const [profileRes, membershipsRes, paymentsRes, bookingsRes] =
+  // Automatically transition any overdue trial/paid memberships to 'expired' in Postgres
+  await supabase.rpc("expire_overdue_memberships", { p_user_id: user.id });
+
+  const [profileRes, membershipsRes, paymentsRes, bookingsRes, paidPlansRes] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -39,7 +43,7 @@ export default async function DashboardPage() {
       supabase
         .from("memberships")
         .select(
-          "id, membership_code, user_id, plan_id, status, starts_at, expires_at, payment_id, created_at, updated_at, plan:membership_plans(id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, sort_order)"
+          "id, membership_code, user_id, plan_id, status, is_trial, starts_at, expires_at, payment_id, created_at, updated_at, plan:membership_plans(id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, is_trial, sort_order)"
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
@@ -61,6 +65,14 @@ export default async function DashboardPage() {
         .eq("status", "confirmed")
         .order("created_at", { ascending: false })
         .limit(30),
+      supabase
+        .from("membership_plans")
+        .select(
+          "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, is_trial, sort_order"
+        )
+        .eq("is_trial", false)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true }),
     ]);
 
   const fallbackProfile: Profile = {
@@ -83,6 +95,7 @@ export default async function DashboardPage() {
       memberships={(membershipsRes.data ?? []) as unknown as Membership[]}
       payments={(paymentsRes.data ?? []) as unknown as Payment[]}
       bookings={(bookingsRes.data ?? []) as unknown as ClassBooking[]}
+      paidPlans={(paidPlansRes.data ?? []) as MembershipPlan[]}
     />
   );
 }

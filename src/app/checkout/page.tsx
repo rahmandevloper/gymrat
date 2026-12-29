@@ -17,6 +17,10 @@ export default async function CheckoutPage({
 }) {
   const planSlug = searchParams.plan || "pro";
 
+  if (planSlug === "7-day-free-trial") {
+    redirect("/free-trial");
+  }
+
   if (!isSupabaseConfigured()) {
     redirect(`/login?next=${encodeURIComponent(`/checkout?plan=${planSlug}`)}`);
   }
@@ -32,8 +36,11 @@ export default async function CheckoutPage({
 
   const { data: plans } = await supabase
     .from("membership_plans")
-    .select("*")
+    .select(
+      "id, slug, name, tagline, price_inr, duration_days, features, is_popular, is_active, is_trial, sort_order"
+    )
     .eq("is_active", true)
+    .eq("is_trial", false)
     .order("sort_order", { ascending: true });
 
   const activePlans = (plans ?? []) as MembershipPlan[];

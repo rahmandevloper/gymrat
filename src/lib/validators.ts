@@ -77,6 +77,18 @@ export const createOrderSchema = z.object({
   planId: z.string().uuid("Invalid membership plan ID."),
 });
 
+export const claimTrialSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your full name.")
+    .max(100, "Full name is too long."),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+]?[\d\s-]{8,16}$/, "Please enter a valid phone number."),
+});
+
 export const verifyPaymentSchema = z.object({
   razorpay_order_id: z.string().min(4),
   razorpay_payment_id: z.string().min(4),

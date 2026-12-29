@@ -60,6 +60,27 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
 
 export const DEFAULT_PLANS: MembershipPlan[] = [
   {
+    id: "demo-free-trial",
+    slug: "7-day-free-trial",
+    name: "7-DAY FREE TRIAL",
+    tagline:
+      "Experience the full club floor risk-free for 7 days — no card required.",
+    price_inr: 0,
+    duration_days: 7,
+    features: [
+      "Full gym access for 7 days",
+      "Access to standard gym equipment",
+      "Access to cardio area",
+      "Basic workout guidance",
+      "Experience the gym facilities",
+      "No payment required",
+    ],
+    is_popular: false,
+    is_active: true,
+    is_trial: true,
+    sort_order: 0,
+  },
+  {
     id: "demo-starter",
     slug: "starter",
     name: "STARTER PLAN",
